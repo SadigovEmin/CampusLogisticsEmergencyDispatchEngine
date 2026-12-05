@@ -1,4 +1,6 @@
 package campusdispatch;
+import java.util.ArrayList;
+
 
 public class VehicleLinkedList {
 	
@@ -111,6 +113,21 @@ public class VehicleLinkedList {
 		System.out.println();
 		
 		
+	}
+	
+	public ArrayList<Vehicle> getAllVehicles() {
+
+	    ArrayList<Vehicle> vehicles = new ArrayList<>();
+
+	    Node current = head;
+
+	    while (current != null) {
+
+	        vehicles.add(current.data);
+	        current = current.next;
+	    }
+
+	    return vehicles;
 	}
 	
 	

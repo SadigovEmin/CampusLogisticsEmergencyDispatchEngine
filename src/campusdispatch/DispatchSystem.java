@@ -14,6 +14,17 @@ public class DispatchSystem {
 	
 	private int nextArrivalNumber;
 	
+	private class VehicleChoice {
+
+	    Vehicle vehicle;
+	    CampusGraph.PathResult route;
+
+	    VehicleChoice(Vehicle vehicle, CampusGraph.PathResult route) {
+	        this.vehicle = vehicle;
+	        this.route = route;
+	    }
+	}
+	
 	public DispatchSystem() {
 		packageTree = new PackageBST();
 		vehicleList = new VehicleLinkedList();
@@ -190,6 +201,174 @@ public class DispatchSystem {
 		}
 		return null;
 	}
+	
+	private VehicleChoice findBestVehicle(Request request) {
+		ArrayList<Vehicle> vehicles = vehicleList.getAllVehicles();
+		VehicleChoice bestChoice = null;
+		
+		for (Vehicle vehicle : vehicles) {
+			
+			if(vehicle.getStatus() != VehicleStatus.AVAILABLE) {
+				continue;
+			}
+			
+			if(request.getType() == RequestType.ROUTINE && !vehicle.canHandleEmergency()) {
+				continue;
+			}
+			
+			CampusGraph.PathResult route = campusGraph.getShortestPath(vehicle.getCurrentLocation(), request.getDestiantion());
+			
+			if(!route.isReachable()) {
+				continue;
+			}
+			
+			if(bestChoice == null) {
+				bestChoice = new VehicleChoice(vehicle, route);
+			}else {
+				
+				if(route.getCost() < bestChoice.route.getCost()) {
+					bestChoice = new VehicleChoice(vehicle, route);
+				}else if(route.getCost() == bestChoice.route.getCost() && vehicle.getVehicleId().compareTo(bestChoice.vehicle.getVehicleId()) < 0) {
+					bestChoice = new VehicleChoice(vehicle, route);
+				}
+			}
+		}
+		
+		return bestChoice;
+	}
+	
+	// Dispatches the highest-priority serviceable request
+	public boolean dispatch() {
+
+	    Request selectedRequest = null;
+	    VehicleChoice selectedChoice = null;
+
+	    //Check emergency requests first
+
+	    ArrayList<Request> skippedEmergencies = new ArrayList<>();
+
+	    while (!emergencyHeap.isEmpty()) {
+
+	        Request emergency = emergencyHeap.poll();
+
+	        VehicleChoice choice = findBestVehicle(emergency);
+
+	        if (choice != null) {
+
+	            // We found a serviceable emergency
+	            selectedRequest = emergency;
+	            selectedChoice = choice;
+
+	            break;
+	        }
+
+	        // No vehicle can currently serve this emergency
+	        skippedEmergencies.add(emergency);
+	    }
+
+	    // Restore emergencies that could not be served
+	    for (Request emergency : skippedEmergencies) {
+	        emergencyHeap.insert(emergency);
+	    }
+
+	    //If no emergency is serviceable, check routine requests
+
+	    if (selectedRequest == null) {
+
+	        ArrayList<Request> remainingRoutine = new ArrayList<>();
+
+	        while (!routineQueue.isEmpty()) {
+
+	            Request routine = routineQueue.dequeue();
+
+	            VehicleChoice choice = findBestVehicle(routine);
+
+	            // Select the first serviceable routine request
+	            if (selectedRequest == null && choice != null) {
+
+	                selectedRequest = routine;
+	                selectedChoice = choice;
+	            }
+
+	            else {
+
+	                // Keep other requests for restoration
+	                remainingRoutine.add(routine);
+	            }
+	        }
+
+	        // Restore routine requests in their original FIFO order
+	        for (Request routine : remainingRoutine) {
+	            routineQueue.enqueue(routine);
+	        }
+	    }
+
+	    // Check whether anything could be dispatched
+
+	    if (selectedRequest == null) {
+
+	        System.out.println("No serviceable request available.");
+
+	        auditLog.logEvent(
+	                "Dispatch failed: no serviceable pending request."
+	        );
+
+	        return false;
+	    }
+
+	    // Assign the request to the selected vehicle
+
+	    selectedRequest.setStatus(RequestStatus.ASSIGNED);
+
+	    selectedRequest.setAssignedVehicleId(
+	            selectedChoice.vehicle.getVehicleId()
+	    );
+
+	    selectedChoice.vehicle.setStatus(VehicleStatus.BUSY);
+
+	    //Display assignment information
+
+	    System.out.println("\n========== DISPATCH RESULT ==========");
+
+	    System.out.println(
+	            "Request: " + selectedRequest.getRequestId()
+	    );
+
+	    System.out.println(
+	            "Type: " + selectedRequest.getType()
+	    );
+
+	    System.out.println(
+	            "Vehicle: " + selectedChoice.vehicle.getVehicleId()
+	    );
+
+	    System.out.println(
+	            "Route: " + selectedChoice.route.getPath()
+	    );
+
+	    System.out.println(
+	            "Travel time: " + selectedChoice.route.getCost()
+	    );
+
+	    System.out.println("Status: ASSIGNED");
+
+	    System.out.println("=====================================");
+
+	    //Record the assignment in the audit log
+
+	    auditLog.logEvent(
+	            "Request " + selectedRequest.getRequestId()
+	            + " assigned to vehicle "
+	            + selectedChoice.vehicle.getVehicleId()
+	            + ". Route: " + selectedChoice.route.getPath()
+	            + ", travel time: " + selectedChoice.route.getCost()
+	            + "."
+	    );
+
+	    return true;
+	}
+	
+	
 	
 	public void displayPackages() {
 		packageTree.displayPackages();
