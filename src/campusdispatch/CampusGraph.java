@@ -205,6 +205,15 @@ public class CampusGraph {
             System.out.println();
         }
     }
+    
+    public boolean containsVertex(String location) {
+
+        if (location == null) {
+            return false;
+        }
+
+        return findVertexIndex(location) != -1;
+    }
 
     // The result of a shortest-path calculation
     public static class PathResult {
