@@ -6,31 +6,31 @@ public class Test2DispatchSystem {
 	public static void main(String[] args) {
 		DispatchSystem system = new DispatchSystem();
 
-		// Create the campus road network
 		system.addRoad("A", "B", 2);
 		system.addRoad("B", "C", 3);
 		system.addRoad("A", "C", 8);
 		system.addRoad("C", "D", 2);
 		system.addRoad("B", "D", 7);
 
-		// Register package P1
 		Package package1 = new Package("P1", "C");
-		system.addPackage(package1);
+		system.addPackage(package1);  
 
-		// Register vehicle V1 at location A
 		Vehicle vehicle1 = new Vehicle("V1", "A", true, true);
 		system.addVehicle(vehicle1);
 
-		// Create routine request R1
 		system.createRoutineRequest("R1", "P1");
 
-		// Create emergency request E1
 		system.createEmergencyRequest("E1", "D", 5);
 
-		// Dispatch
 		system.dispatch();
+		
+		system.cancelRequest("R1");
+		system.completeRequest("E1");
 
-		// Display audit log
 		system.displayAuditLog();
+		
+		system.displayPackages();
+		
+		system.displayRequests();
 	}
 }

@@ -39,7 +39,7 @@ public class Vehicle {
 		this.status = status;
 	}
 	
-	public void setLocation(String currentLocation) {
+	public void setCurrentLocation(String currentLocation) {
 		this.currentLocation = currentLocation;
 	}
 	

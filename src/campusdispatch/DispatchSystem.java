@@ -216,7 +216,7 @@ public class DispatchSystem {
 				continue;
 			}
 			
-			CampusGraph.PathResult route = campusGraph.getShortestPath(vehicle.getCurrentLocation(), request.getDestiantion());
+			CampusGraph.PathResult route = campusGraph.getShortestPath(vehicle.getCurrentLocation(), request.getDestination());
 			
 			if(!route.isReachable()) {
 				continue;
@@ -369,6 +369,149 @@ public class DispatchSystem {
 	}
 	
 	
+	public boolean completeRequest(String requestId) {
+
+	    Request request = findRequest(requestId);
+
+	    if (request == null) {
+
+	        System.out.println("Request not found.");
+
+	        auditLog.logEvent(
+	                "Completion failed: request "
+	                + requestId + " was not found."
+	        );
+
+	        return false;
+	    }
+
+	    if (request.getStatus() != RequestStatus.ASSIGNED) {
+
+	        System.out.println(
+	                "Cannot complete this request. It is not assigned."
+	        );
+
+	        auditLog.logEvent(
+	                "Completion failed: request "
+	                + requestId + " is not assigned."
+	        );
+
+	        return false;
+	    }
+
+	    Vehicle vehicle = vehicleList.findVehicle(
+	            request.getAssignedVehicleId()
+	    );
+
+	    if (vehicle == null) {
+
+	        System.out.println("Assigned vehicle not found.");
+
+	        auditLog.logEvent(
+	                "Completion failed: assigned vehicle for request "
+	                + requestId + " was not found."
+	        );
+
+	        return false;
+	    }
+
+	    vehicle.setCurrentLocation(request.getDestination());
+
+	    vehicle.setStatus(VehicleStatus.AVAILABLE);
+
+	    request.setStatus(RequestStatus.COMPLETED);
+
+	    System.out.println(
+	            "Request " + requestId + " completed successfully."
+	    );
+
+	    System.out.println(
+	            "Vehicle " + vehicle.getVehicleId()
+	            + " is now at " + vehicle.getCurrentLocation()
+	    );
+
+	    auditLog.logEvent(
+	            "Request " + requestId
+	            + " completed. Vehicle "
+	            + vehicle.getVehicleId()
+	            + " moved to " + request.getDestination()
+	            + " and became available."
+	    );
+
+	    return true;
+	}
+	
+	
+	public boolean cancelRequest(String requestId) {
+
+	    Request request = findRequest(requestId);
+
+	    if (request == null) {
+
+	        System.out.println("Request not found.");
+
+	        auditLog.logEvent(
+	                "Cancellation failed: request "
+	                + requestId + " was not found."
+	        );
+
+	        return false;
+	    }
+
+	    if (request.getStatus() != RequestStatus.PENDING) {
+
+	        System.out.println(
+	                "Cannot cancel this request. It is not pending."
+	        );
+
+	        auditLog.logEvent(
+	                "Cancellation failed: request "
+	                + requestId + " is not pending."
+	        );
+
+	        return false;
+	    }
+
+	    boolean removed = false;
+
+	    if (request.getType() == RequestType.ROUTINE) {
+
+	        removed = routineQueue.removeById(requestId);
+	    }
+
+	    else if (request.getType() == RequestType.EMERGENCY) {
+
+	        removed = emergencyHeap.removeById(requestId);
+	    }
+
+	    if (!removed) {
+
+	        System.out.println(
+	                "Could not remove request from its data structure."
+	        );
+
+	        auditLog.logEvent(
+	                "Cancellation failed: request "
+	                + requestId + " was missing from its pending structure."
+	        );
+
+	        return false;
+	    }
+
+	    request.setStatus(RequestStatus.CANCELLED);
+
+	    System.out.println(
+	            "Request " + requestId + " cancelled successfully."
+	    );
+
+	    auditLog.logEvent(
+	            "Request " + requestId + " was cancelled."
+	    );
+
+	    return true;
+	}
+	
+	
 	
 	public void displayPackages() {
 		packageTree.displayPackages();
@@ -384,6 +527,13 @@ public class DispatchSystem {
 	
 	public void displayAuditLog() {
 		auditLog.displayLog();
+	}
+	
+	public void displayRequests() {
+		System.out.println("=================== All Requests =====================");
+		for(Request request : allRequests) {
+			System.out.println(request + "\n");
+		}
 	}
 	
 	

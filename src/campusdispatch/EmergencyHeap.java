@@ -148,4 +148,51 @@ public class EmergencyHeap {
         
         System.out.println("=====================================================================");
     }
+    
+    public boolean removeById(String requestId) {
+
+        if (requestId == null) {
+            return false;
+        }
+
+        int index = -1;
+
+  
+        for (int i = 0; i < heap.size(); i++) {
+
+            if (heap.get(i).getRequestId().equals(requestId)) {
+                index = i;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            return false;
+        }
+
+        int lastIndex = heap.size() - 1;
+
+        if (index == lastIndex) {
+            heap.remove(lastIndex);
+            return true;
+        }
+
+        // Replacing the removed element with the last element
+        Request lastRequest = heap.remove(lastIndex);
+
+        heap.set(index, lastRequest);
+
+        // Restoring the heap property
+        int parentIndex = (index - 1) / 2;
+
+        if (index > 0
+                && hasHigherPriority(heap.get(index), heap.get(parentIndex))) {
+
+            siftUp(index);
+        }else {
+            siftDown(index);
+        }
+
+        return true;
+    }
 }

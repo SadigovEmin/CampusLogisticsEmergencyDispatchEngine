@@ -29,7 +29,7 @@ public class Request {
 		return requestId;
 	}
 	
-	public String getDestiantion() {
+	public String getDestination() {
 		return destination;
 	}
 	
@@ -54,7 +54,7 @@ public class Request {
 		return urgency;
 	}
 	
-	public String getAssignedVehicle() {
+	public String getAssignedVehicleId() {
 		return assignedVehicleId;
 	}
 	

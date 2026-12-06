@@ -80,6 +80,46 @@ public class RoutineQueue {
 		
 		System.out.println("==========================================================================");
 	}
+	
+	public boolean removeById(String requestId) {
+
+	    if (requestId == null || front == null) {
+	        return false;
+	    }
+
+	    Node current = front;
+	    Node previous = null;
+
+	    while (current != null) {
+
+	        if (current.data.getRequestId().equals(requestId)) {
+
+	            // Removing the first node
+	            if (previous == null) {
+	                front = current.next;
+	            }
+
+	            else {
+	                previous.next = current.next;
+	            }
+
+	            if (current == rear) {
+	                rear = previous;
+	            }
+	            
+	            if (front == null) {
+	                rear = null;
+	            }
+
+	            return true;
+	        }
+
+	        previous = current;
+	        current = current.next;
+	    }
+
+	    return false;
+	}
  
 
 }
