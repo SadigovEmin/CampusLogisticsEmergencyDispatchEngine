@@ -512,6 +512,59 @@ public class DispatchSystem {
 	}
 	
 	
+	public boolean deletePackage(String packageId) {
+
+	    if (packageId == null || packageId.isBlank()) {
+	        System.out.println("Invalid package ID.");
+	        auditLog.logEvent("Package deletion failed: invalid package ID.");
+	        return false;
+	    }
+
+	    Package packageData = packageTree.search(packageId);
+
+	    if (packageData == null) {
+	        System.out.println("Package not found: " + packageId);
+	        auditLog.logEvent("Package deletion failed: package "
+	                + packageId + " not found.");
+	        return false;
+	    }
+
+	    for (Request request : allRequests) {
+
+	        boolean usesPackage =
+	                request.getType() == RequestType.ROUTINE
+	                && packageId.equals(request.getPackageId());
+
+	        boolean isActive =
+	                request.getStatus() == RequestStatus.PENDING
+	                || request.getStatus() == RequestStatus.ASSIGNED;
+
+	        if (usesPackage && isActive) {
+
+	            System.out.println("Cannot delete package " + packageId
+	                    + ": it is used by active request "
+	                    + request.getRequestId());
+
+	            auditLog.logEvent("Package deletion blocked: package "
+	                    + packageId + " is used by active request "
+	                    + request.getRequestId());
+
+	            return false;
+	        }
+	    }
+	    
+	    boolean deleted = packageTree.delete(packageId);
+
+	    if (deleted) {
+	        System.out.println("Package deleted successfully: " + packageId);
+	        auditLog.logEvent("Package deleted: " + packageId);
+	        return true;
+	    }
+
+	    return false;
+	}
+	
+	
 	
 	public void displayPackages() {
 		packageTree.displayPackages();

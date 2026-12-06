@@ -24,6 +24,8 @@ public class Test2DispatchSystem {
 
 		system.dispatch();
 		
+		system.deletePackage("P1"); // trying to delete package that is connected to request;
+		
 		system.cancelRequest("R1");
 		system.completeRequest("E1");
 

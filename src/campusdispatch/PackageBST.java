@@ -82,8 +82,15 @@ public class PackageBST {
 		displayInOrder(current.right);
 	}
 	
-	public void delete(String packageId) {
+	public boolean delete(String packageId) {
+		
+		if( packageId == null || !contains(packageId)) {
+			return false;
+		}
+		
 		root = delete(root, packageId);
+		
+		return true;
 	}
 	
 	// There are 3 case for deletion I commented them below
