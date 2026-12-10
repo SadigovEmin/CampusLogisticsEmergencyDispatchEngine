@@ -20,7 +20,36 @@ The main objective of the project is to demonstrate the practical application of
 
 **Group:** [6]
 
-## 3. Technologies and Development Environment
+## 3. Team Members and Contributions
+
+### Asiman Huseynova
+Responsible for implementing the core model classes and enumerations:
+
+- `Vehicle.java`
+- `VehicleStatus.java`
+- `Request.java`
+- `RequestStatus.java`
+- `RequestType.java`
+- `Package.java`
+
+### Behmen Sariyev
+Responsible for implementing the following custom data structures:
+
+- `VehicleLinkedList.java`
+- `AuditLog.java`
+- `RoutineQueue.java`
+
+### Emin Sadigov
+Responsible for implementing the main algorithms, system integration, and console interface:
+
+- `CampusGraph.java`
+- `DispatchSystem.java`
+- `EmergencyHeap.java`
+- `Main.java`
+- `PackageBST.java`
+
+
+## Technologies and Development Environment
 
 - **Programming Language:** Java
 - **Java Version:** Java 25
@@ -35,17 +64,28 @@ The project follows a separation-of-concerns approach. User interaction, busines
 ### Main Components
 
 | Component | Responsibility |
-|---|---|
+
+
 | `Main.java` | Handles user interaction, reads commands, and displays information. |
+ 
 | `DispatchSystem.java` | Coordinates the application, manages business logic, and integrates data structures. |
+ 
 | `Package.java` | Represents a delivery package. |
+
 | `Vehicle.java` | Represents a campus vehicle and its capabilities and current status. |
+
 | `Request.java` | Represents routine and emergency requests. |
+
 | `PackageBST.java` | Stores and manages packages using a Binary Search Tree. |
+
 | `VehicleLinkedList.java` | Stores and manages vehicles using a custom linked list. |
+
 | `RoutineQueue.java` | Manages routine requests using FIFO ordering. |
+
 | `EmergencyHeap.java` | Manages emergency requests using a binary max-heap. |
+
 | `CampusGraph.java` | Represents the campus road network and calculates shortest paths. |
+
 | `AuditLog.java` | Maintains a chronological history of system events using a doubly linked list. |
 
 The project also uses enumerations to represent request types, request statuses, and vehicle statuses.
@@ -204,20 +244,33 @@ Cancellation is allowed only for pending requests.
 The application provides an interactive command-line interface.
 
 | Command | Description |
-|---|---|
+
 | `ADD ROAD` | Adds a road between two campus locations. |
+
 | `ADD PACKAGE` | Registers a new package. |
+
 | `ADD VEHICLE` | Registers a new vehicle and its capabilities. |
+
 | `ADD ROUTINE` | Creates a routine request using an existing package. |
+
 | `ADD EMERGENCY` | Creates an emergency request with a destination and urgency. |
+
 | `DISPATCH` | Assigns the highest-priority serviceable request. |
+
 | `COMPLETE` | Completes an assigned request. |
+
 | `CANCEL` | Cancels a pending request. |
+
 | `DELETE PACKAGE` | Deletes a package if no active routine request depends on it. |
+
 | `SHOW PACKAGES` | Displays registered packages. |
+
 | `SHOW VEHICLES` | Displays registered vehicles. |
+
 | `SHOW GRAPH` | Displays the campus road network. |
+
 | `SHOW LOG` | Displays the audit log. |
+
 | `EXIT` | Closes the application. |
 
 The application prompts the user for the required information after a command is selected.
