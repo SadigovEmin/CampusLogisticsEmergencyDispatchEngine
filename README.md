@@ -14,15 +14,18 @@ The main objective of the project is to demonstrate the practical application of
 
 | Emin Sadigov | [000020541] |
 
-| Behman Sariyev | [000020442] |
-
-| Asiman Huseynova | [000020515] |
-
 **Group:** [6]
 
 ## 3. Team Members and Contributions
 
-### Asiman Huseynova
+### Emin Sadigov
+Responsible for implementing the main algorithms, system integration, and console interface:
+
+- `CampusGraph.java`
+- `DispatchSystem.java`
+- `EmergencyHeap.java`
+- `Main.java`
+
 Responsible for implementing the core model classes and enumerations:
 
 - `Vehicle.java`
@@ -33,20 +36,11 @@ Responsible for implementing the core model classes and enumerations:
 - `Package.java`
 - `PackageBST.java`
 
-### Behmen Sariyev
 Responsible for implementing the following custom data structures:
 
 - `VehicleLinkedList.java`
 - `AuditLog.java`
 - `RoutineQueue.java`
-
-### Emin Sadigov
-Responsible for implementing the main algorithms, system integration, and console interface:
-
-- `CampusGraph.java`
-- `DispatchSystem.java`
-- `EmergencyHeap.java`
-- `Main.java`
 
 
 
@@ -380,4 +374,4 @@ The implementation was tested through individual data-structure tests and integr
 **Java Version:** 25  
 **Project:** Campus Logistics and Emergency Dispatch Engine
 
-**Team Members:** Emin Sadigov, Behman Sariyev, Asiman Huseynova
+**Team Members:** Emin Sadigov
