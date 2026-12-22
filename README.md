@@ -31,6 +31,7 @@ Responsible for implementing the core model classes and enumerations:
 - `RequestStatus.java`
 - `RequestType.java`
 - `Package.java`
+- `PackageBST.java`
 
 ### Behmen Sariyev
 Responsible for implementing the following custom data structures:
@@ -46,7 +47,7 @@ Responsible for implementing the main algorithms, system integration, and consol
 - `DispatchSystem.java`
 - `EmergencyHeap.java`
 - `Main.java`
-- `PackageBST.java`
+
 
 
 ## Technologies and Development Environment
